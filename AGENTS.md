@@ -1,7 +1,21 @@
 # intent.ts
 
-TypeScript SDK for LI.FI intents and OIF. The [README](README.md) is the reference for the order
-models, creation flow, dependency model and per-chain usage.
+`src` is the domain layer for orders and intents.
+
+It owns:
+
+- Order data models and type guards.
+- Intent creation and conversion logic.
+- Order id and hashing logic for standard + multichain flows.
+- Core validation/parsing used by higher-level libraries/screens.
+- Dependency-injected domain behavior (for chain/oracle policy), without importing app config.
+
+It does not own:
+
+- UI behavior from app workspaces (`app/*`).
+- External orchestration wrappers that live outside this package (except core parsing helpers in `api/`).
+
+The [README](README.md) is the reference for the order models, creation flow, dependency model and per-chain usage.
 
 ## Features by folder
 
@@ -17,19 +31,11 @@ models, creation flow, dependency model and per-chain usage.
 - `relay/axelar/`: caller-operated Axelar relay CLI, a private workspace package with its own README.
 - `tests/vectors/`: encoding and order id vectors shared with the contract repos.
 
-## Constraints
+## Safe Change Checklist
 
-- Encodings, order ids and type hashes must match the contracts; a change there is a protocol
-  change and must keep `tests/vectors/` passing.
-- Chain and oracle policy comes in through `IntentDeps`; the library never imports app config.
-- Live API tests in `src/api/` run only with `RUN_LIVE_TESTS=true`.
-- CI runs the `build`, `check` and `test` scripts from `package.json`.
+- Use `isStandardOrder(...)` for order branching, not ad-hoc property checks.
+- Keep hashing/encoding behavior stable unless you are intentionally changing protocol semantics.
+- Keep core APIs chain-id based. Map app chain names to ids at app boundaries.
+- Update/add tests when changing order construction, parsing, or hashing behavior.
+- Run `bun run check` and relevant unit tests before merging.
 
-## Package
-
-Published to npm as `@lifi/intent`, with `src/axelar/` as the subpath `@lifi/intent/axelar`.
-A release is a `version` bump in `package.json` plus a matching `v<version>` tag.
-
-## Ownership
-
-Squad Intents + Solver. Reviewer: Alexander (`@reednaa`).
