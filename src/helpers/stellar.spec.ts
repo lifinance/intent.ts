@@ -12,12 +12,12 @@ import {
 // Mainnet deployment of intent-soroban (contracts/DEPLOYMENTS.md).
 const CONTRACTS: [string, `0x${string}`][] = [
   [
-    "CA5GTK5U5LYGWIJSAG6LD724NUDFONHVEHYOHOH5KWCKCX5I442QYLUN",
-    "0x3a69abb4eaf06b213201bcb1ff5c6d065734f521f0e3b8fd5584a15fa8e7350c",
+    "CB4OBW74NZMJIPEOXZJNK4UO3TWRVJWJOOJJF5X2KEY7UY65XRJLEVJZ",
+    "0x78e0dbfc6e58943c8ebe52d5728edced1aa6c9739292f6fa5131fa63ddbc52b2",
   ],
   [
-    "CAVJORXN3EOHH5GGHOK66YTPBUFNICWGSAO3UBUG6SS75VSMGWIEQX4V",
-    "0x2a9746edd91c73f4c63b95ef626f0d0ad40ac6901dba0686f4a5fed64c359048",
+    "CBDNAMI75H7PWOHONMCNI5EPEMPA3FOFNX7MVI4QHPQR5JBLV6M2ZHYR",
+    "0x46d0311fe9fefb38ee6b04d4748f231e0d95c56dfecaa3903be11ea42baf99ac",
   ],
 ];
 const ACCOUNT = "GAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQDZ7H";
@@ -73,7 +73,7 @@ describe("stellarAddressCommitment", () => {
     // keccak256("OIF.Stellar.Address.v1" ‖ Address.fromString(c).toScVal().toXDR()),
     // XDR = 0x00000012 ‖ 0x00000001 ‖ contractId.
     expect(stellarAddressCommitment(CONTRACTS[0]![0])).toBe(
-      "0x526b5ad9265ba7d0d8c2b02fde9c7d715cdc93429bb81d33559cbee0ecfb7cd3",
+      "0xe6c7e1f1859799cce990ed4cbc2114a74ee14aef525655a38d52ef9e2625d3fd",
     );
   });
 });
