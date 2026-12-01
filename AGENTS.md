@@ -20,7 +20,8 @@ The [README](README.md) is the reference for the order models, creation flow, de
 ## Features by folder
 
 - `src/intent/`: the `Intent` builder, `orderToIntent` and order id derivation for standard,
-  multichain and compact orders, per chain (`evm/`, `solana/`, `stellar/`, `compact/`).
+  multichain and compact orders, per chain (`evm/`, `solana/`, `stellar/`); `compact/` holds the
+  Compact conversion, signing and claim helpers.
 - `src/types/`: order, mandate, quote, lock, token and signature types.
 - `src/validation.ts`, `src/output.ts`, `src/typedMessage.ts`: order validation, output
   encoding and hashing, EIP-712 types and type hashes.
