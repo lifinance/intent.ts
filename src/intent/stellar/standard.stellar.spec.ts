@@ -17,6 +17,7 @@ import { orderToIntent } from "../fromOrder";
 import {
   StandardStellarIntent,
   computeStandardStellarId,
+  encodeStellarMandateOutput,
   encodeStellarOrder,
   encodeStellarSolves,
   stellarOrderId,
@@ -29,7 +30,7 @@ const fixtureOrder = (): StandardStellar => ({
   user: stellarStrkeyToBytes32(
     "GAAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQCAIBAEAQDZ7H",
   ),
-  nonce: BigInt(`0x${"07".repeat(32)}`),
+  nonce: 7n,
   originChainId: 5461068n,
   fillDeadline: 200,
   expires: 300,
@@ -65,6 +66,15 @@ describe("Stellar order encoding", () => {
   it("matches the intent-soroban client vector byte for byte", () => {
     expect(bytesToHex(encodeStellarOrder(fixtureOrder()))).toBe(
       `0x${fixture.order_xdr}`,
+    );
+  });
+
+  it("encodes an input amount as Int128Parts, high word first", () => {
+    const order = fixtureOrder();
+    order.inputs = [[order.inputs[0]![0], (1n << 64n) + 5n]];
+    // ScVal type 10 (i128), hi = 1, lo = 5.
+    expect(bytesToHex(encodeStellarOrder(order))).toContain(
+      "0000000a00000000000000010000000000000005",
     );
   });
 
@@ -156,15 +166,50 @@ describe("Stellar order encoding", () => {
     expect(() =>
       encodeStellarOrder({
         ...order,
-        outputs: [{ ...order.outputs[0]!, context: `0x${"00".repeat(257)}` }],
+        outputs: [
+          {
+            ...order.outputs[0]!,
+            callbackData: `0x${"00".repeat(1024)}`,
+            context: `0x${"00".repeat(1025)}`,
+          },
+        ],
       }),
-    ).toThrow("context exceeds 256 bytes");
+    ).toThrow("callbackData and context exceed 2048 bytes together");
+    expect(() =>
+      encodeStellarOrder({
+        ...order,
+        outputs: [
+          {
+            ...order.outputs[0]!,
+            callbackData: `0x${"00".repeat(1024)}`,
+            context: `0x${"00".repeat(1024)}`,
+          },
+        ],
+      }),
+    ).not.toThrow();
     expect(() =>
       encodeStellarOrder({
         ...order,
         outputs: [{ ...order.outputs[0]!, recipient: "0x05" }],
       }),
     ).toThrow("output recipient must be exactly 32 bytes");
+  });
+});
+
+describe("encodeStellarMandateOutput", () => {
+  it("is not bound by the escrow's order limit", () => {
+    // The settler takes an output the escrow would not admit in an order.
+    const output = {
+      ...fixtureOrder().outputs[0]!,
+      context: `0x${"00".repeat(2049)}` as const,
+    };
+    expect(() => encodeStellarMandateOutput(output)).not.toThrow();
+    expect(() =>
+      encodeStellarMandateOutput({
+        ...output,
+        context: `0x${"00".repeat(65536)}`,
+      }),
+    ).toThrow("context exceeds 65535 bytes");
   });
 });
 

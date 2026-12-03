@@ -9,6 +9,7 @@ import type { OrderIntent } from "../types";
 // symbol order). Byte parity is pinned by tests/vectors/stellarClientOrder.json.
 
 const SCV_U32 = 3;
+const SCV_I128 = 10;
 const SCV_U256 = 11;
 const SCV_BYTES = 13;
 const SCV_SYMBOL = 15;
@@ -23,7 +24,10 @@ const U32_MAX = 4_294_967_295;
 const I128_MAX = 2n ** 127n - 1n;
 const U256_LIMIT = 2n ** 256n;
 const MAX_ENTRIES = 4;
-const MAX_DATA_BYTES = 256;
+/** Most callback and context bytes, counted together, the escrow admits per output. */
+const MAX_OUTPUT_DATA_BYTES = 2048;
+/** Largest value of the u16 length a packed mandate gives its callback and its context. */
+const MAX_WIRE_BYTES = 0xffff;
 
 const ORDER_DOMAIN = toBytes("OIF.Stellar.Order.v1");
 
@@ -63,10 +67,14 @@ function scU32(value: number, field: string): Uint8Array {
 const scU256 = (value: bigint, field: string) =>
   concat([u32(SCV_U256), bytes32(value, field)]);
 
+/** Int128Parts: the high 64 bits, then the low 64 bits. Takes 0..2^127-1. */
+const scI128 = (value: bigint) =>
+  concat([u32(SCV_I128), hexToBytes(numberToHex(value, { size: 16 }))]);
+
 function scBytes(value: `0x${string}`, field: string): Uint8Array {
   const data = hexToBytes(value);
-  if (data.length > MAX_DATA_BYTES)
-    throw new Error(`${field} exceeds ${MAX_DATA_BYTES} bytes`);
+  if (data.length > MAX_WIRE_BYTES)
+    throw new Error(`${field} exceeds ${MAX_WIRE_BYTES} bytes`);
   return concat([u32(SCV_BYTES), opaque(data)]);
 }
 
@@ -116,10 +124,18 @@ export function encodeStellarMandateOutput(output: MandateOutput): Uint8Array {
   });
 }
 
-/** ScVal XDR of an intent-soroban `Order`. */
+/** ScVal XDR of an intent-soroban `Order`, within the escrow's admission limits. */
 export function encodeStellarOrder(order: StandardStellar): Uint8Array {
   checkCount(order.inputs.length, "inputs");
   checkCount(order.outputs.length, "outputs");
+  for (const { callbackData, context } of order.outputs) {
+    // Hex strings: two characters per byte after the 0x prefix.
+    const bytes = (callbackData.length + context.length - 4) / 2;
+    if (bytes > MAX_OUTPUT_DATA_BYTES)
+      throw new Error(
+        `callbackData and context exceed ${MAX_OUTPUT_DATA_BYTES} bytes together`,
+      );
+  }
   return scStruct({
     expires: scU32(Number(order.expires), "expires"),
     fill_deadline: scU32(Number(order.fillDeadline), "fillDeadline"),
@@ -130,13 +146,13 @@ export function encodeStellarOrder(order: StandardStellar): Uint8Array {
         if (value < 1n || value > I128_MAX)
           throw new Error(`Input amount must be in 1..2^127-1, got ${value}`);
         return scStruct({
-          amount: scU256(value, "input amount"),
+          amount: scI128(value),
           token: scContract(BigInt(token), "input token"),
         });
       }),
     ),
-    nonce: scBytes32(BigInt(order.nonce), "nonce"),
-    origin_chain: scU256(BigInt(order.originChainId), "originChainId"),
+    nonce: scU256(BigInt(order.nonce), "nonce"),
+    origin_chain_id: scU256(BigInt(order.originChainId), "originChainId"),
     outputs: scVec(order.outputs.map(encodeStellarMandateOutput)),
     user: concat([
       u32(SCV_ADDRESS),
