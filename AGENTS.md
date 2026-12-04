@@ -17,6 +17,8 @@ It does not own:
 
 The [README](README.md) is the reference for the order models, creation flow, dependency model and per-chain usage.
 
+Ownership and required reviewers: [`.github/CODEOWNERS`](.github/CODEOWNERS).
+
 ## Features by folder
 
 - `src/intent/`: the `Intent` builder, `orderToIntent` and order id derivation for standard,
@@ -40,3 +42,11 @@ The [README](README.md) is the reference for the order models, creation flow, de
 - Update/add tests when changing order construction, parsing, or hashing behavior.
 - Run `bun run check` and relevant unit tests before merging.
 
+## Releasing `@lifi/intent`
+
+A release is a version bump in `package.json` merged to `main`, then a pushed tag `v<version>`
+(`-alpha.N` / `-beta.N` publish under those npm dist-tags). The tag must equal the
+`package.json` version; [`release-publish.yml`](.github/workflows/release-publish.yml) rejects a
+mismatch, then builds, checks, tests and publishes to npm with provenance. Breaking changes to
+order encoding or hashing bump the minor version while the package is `0.x` and are marked `fix!:`
+or `feat!:` in the PR title.
