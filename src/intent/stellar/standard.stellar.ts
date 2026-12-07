@@ -1,4 +1,11 @@
-import { concat, hexToBytes, keccak256, numberToHex, toBytes } from "viem";
+import {
+  concat,
+  hexToBytes,
+  keccak256,
+  numberToHex,
+  size,
+  toBytes,
+} from "viem";
 import type { MandateOutput, StandardStellar } from "../../types/index";
 import { networkIdForStellar } from "../helpers/shared";
 import type { OrderIntent } from "../types";
@@ -129,8 +136,7 @@ export function encodeStellarOrder(order: StandardStellar): Uint8Array {
   checkCount(order.inputs.length, "inputs");
   checkCount(order.outputs.length, "outputs");
   for (const { callbackData, context } of order.outputs) {
-    // Hex strings: two characters per byte after the 0x prefix.
-    const bytes = (callbackData.length + context.length - 4) / 2;
+    const bytes = size(callbackData) + size(context);
     if (bytes > MAX_OUTPUT_DATA_BYTES)
       throw new Error(
         `callbackData and context exceed ${MAX_OUTPUT_DATA_BYTES} bytes together`,

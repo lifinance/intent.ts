@@ -140,6 +140,18 @@ describe("Stellar order encoding", () => {
     );
   });
 
+  it("counts each odd-length hex field as whole bytes", () => {
+    const order = fixtureOrder();
+    const output = { ...order.outputs[0]!, callbackData: "0xf" as const };
+    const encodeWithContext = (context: `0x${string}`) =>
+      encodeStellarOrder({ ...order, outputs: [{ ...output, context }] });
+
+    expect(() => encodeWithContext(`0xf${"00".repeat(2046)}`)).not.toThrow();
+    expect(() => encodeWithContext(`0xf${"00".repeat(2047)}`)).toThrow(
+      "callbackData and context exceed 2048 bytes together",
+    );
+  });
+
   it("rejects orders the escrow would reject", () => {
     const order = fixtureOrder();
     expect(() => encodeStellarOrder({ ...order, inputs: [] })).toThrow(
