@@ -1,5 +1,5 @@
 {
-  // Declarations-only build for the wevm-style packaging: tsc emits only
+  // Declarations-only build for the wevm-style packaging: tsrs emits only
   // `.d.ts` (+ maps) into `_types/`. Runtime JS is emitted by rollup
   // (rollup.config.mjs) into `_esm/` and `_cjs/`.
   "extends": "./tsconfig.base.json",
@@ -18,6 +18,9 @@
     "noEmit": false,
     "declaration": true,
     "declarationMap": true,
-    "emitDeclarationOnly": true
+    "emitDeclarationOnly": true,
+    // TypeScript 7 loads no `@types` packages unless listed; `TextEncoder`
+    // and `TextDecoder` come from the Bun globals, as in `tsconfig.json`.
+    "types": ["bun"]
   }
 }
