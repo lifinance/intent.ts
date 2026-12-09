@@ -165,7 +165,7 @@ transforming only this package's `src` tree.
 Bun 1.4.2 does not install a Git dependency's own devDependencies for this
 in-place build. Bun Git consumers must therefore declare these build tools in
 their own devDependencies: `rollup: "^4.61.0"`,
-`rollup-plugin-esbuild: "^6.2.1"`, `typescript: "^5.6.3"`, and
+`rollup-plugin-esbuild: "^6.2.1"`, `tsrs: "7.1.0-rc.2"`, and
 `@types/bun: "^1.3.8"` (keep compatible existing entries). Install with dev
 dependencies enabled. No additional lifecycle trust was needed for those
 tools in the verified install; esbuild's optional platform binary worked with
