@@ -753,9 +753,9 @@ describe("Intent", () => {
 
   describe("Stellar singlechain", () => {
     const BASE_AXELAR_ORACLE =
-      "0xb7eA767b54aF5Dd8AD12Df648A399F9075D93FeE" as const;
+      "0x23b8a6D877543b54A911bC1EA056B0dF71f760C7" as const;
     const STELLAR_AXELAR_ORACLE =
-      "0x2a9746edd91c73f4c63b95ef626f0d0ad40ac6901dba0686f4a5fed64c359048" as const;
+      "0xe4de0ab39a36295441b71913b5ed3c58cea18721a46b820d7b2ec064656b9a03" as const;
     const STELLAR_USER = `0x${"01".repeat(32)}` as const;
     const STELLAR_KEY = STELLAR_MAINNET_CHAIN_ID.toString();
 
