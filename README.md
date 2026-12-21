@@ -162,9 +162,9 @@ Bun consumers must allow this package's lifecycle explicitly with
 entry with any existing audited trust list, not a blanket allow-all. The build
 also supports Bun's in-place Git preparation under `node_modules`, while
 transforming only this package's `src` tree.
-Bun 1.4.2 does not install a Git dependency's own devDependencies for this
-in-place build. Bun Git consumers must therefore declare these build tools in
-their own devDependencies: `rollup: "^4.61.0"`,
+Bun 1.4.2 and 1.5.0 do not install a Git dependency's own devDependencies for
+this in-place build. Declare these tools in the consuming project's
+devDependencies (versions verified with Bun 1.5.0): `rollup: "4.61.1"`,
 `rollup-plugin-esbuild: "^6.2.1"`, `tsrs: "7.1.0-rc.2"`, and
 `@types/bun: "^1.5.0"` (keep compatible existing entries). Install with dev
 dependencies enabled. No additional lifecycle trust was needed for those
