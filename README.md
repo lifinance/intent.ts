@@ -91,7 +91,7 @@ A Stellar input yields a `StandardStellarIntent`, which escrows on the
 intent-soroban `InputEscrow`. Its `account` must be the user's 32-byte account key.
 `encodeStellarOrder` / `encodeStellarSolves` / `encodeStellarMandateOutput`
 produce the ScVal XDR the contracts take (`xdr.ScVal.fromXDR` turns them into
-stellar-sdk values). `orderId()` matches the escrow's `order_identifier`,
+stellar-sdk values). `orderId()` matches the escrow's `order_id`,
 pinned by `tests/vectors/stellarClientOrder.json` from intent-soroban.
 
 Stellar outputs settle on the Soroban `OutputSettler` and always carry the
