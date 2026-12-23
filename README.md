@@ -1,5 +1,8 @@
 # Core Library
 
+> [!WARNING]
+> This SDK is experimental and in alpha. It is currently used only for development. Use it at your own risk.
+
 `src` is the domain layer for orders and intents.
 
 It owns:
